@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <title>DermaScan AI - Pendeteksi Penyakit Kulit</title>
+  <link rel="shortcut icon" href="/static/images/favicon.png">
+  <link rel="stylesheet" href="/static/css/mobile-app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Main Hero Card -->
+    <section class="result-highlight" style="padding: 22px 20px; margin-bottom: 18px;">
+      <div class="result-tag">AI Deep Learning • DINOv2</div>
+      <h1 class="result-disease" style="font-size: 22px; margin-bottom: 10px;">Pendeteksi Penyakit Kulit</h1>
+      <p style="margin: 0 0 18px 0; font-size: 13.5px; color: #52525b; line-height: 1.55;">
+        Unggah atau ambil foto area kulit Anda untuk mendapatkan analisis cepat terhadap 31 jenis kondisi kulit secara lokal.
+      </p>
+      <a href="/static/upload.html" class="btn-purple">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        Mulai Deteksi
+      </a>
+    </section>
+
+    <!-- Panduan Singkat -->
+    <section class="soft-card">
+      <p style="margin: 0 0 10px 0; font-size: 15px; font-weight: 800;">Cara Penggunaan</p>
+      <p style="margin: 0 0 8px 0; font-size: 13px; color: #52525b;">1. Tekan tombol <strong>Mulai Deteksi</strong> atau menu <strong>Deteksi</strong> di bawah.</p>
+      <p style="margin: 0 0 8px 0; font-size: 13px; color: #52525b;">2. Ambil foto kulit lewat kamera atau pilih dari galeri (JPG, PNG, WEBP, JXL).</p>
+      <p style="margin: 0; font-size: 13px; color: #52525b;">3. Tunggu sebentar untuk melihat prediksi utama &amp; 3 kemungkinan teratas.</p>
+    </section>
+
+    <!-- Floating Purple Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
+    <nav class="floating-nav" aria-label="Navigasi Utama">
+      <a href="/" class="floating-nav-item active">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span>Beranda</span>
+      </a>
+      <a href="/static/upload.html" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Deteksi</span>
+      </a>
+      <button type="button" id="navInfo" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Info</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Info / Disclaimer Modal -->
+  <div id="infoModal" class="overlay-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; font-size:17px;">Tentang DermaScan AI</h3>
+      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 12px 0;">
+        Aplikasi ini menggunakan model Deep Learning <strong>DINOv2</strong> yang berjalan lokal di server Anda untuk mengenali <strong>31 jenis penyakit kulit</strong> secara cepat.
+      </p>
+      <div class="disclaimer-box" style="margin-bottom:14px;">
+        <strong>Disclaimer Medis:</strong> Hasil ini hanya untuk skrining awal, bukan pengganti diagnosis resmi dokter spesialis kulit (Sp.DVE / Sp.KK).
+      </div>
+      <button type="button" id="closeInfoModal" class="btn-purple" style="padding:12px;">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    const infoModal = document.getElementById("infoModal");
+    document.getElementById("navInfo").addEventListener("click", () => infoModal.classList.add("show"));
+    document.getElementById("closeInfoModal").addEventListener("click", () => infoModal.classList.remove("show"));
+    infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.remove("show"); });
+  </script>
+</body>
+</html>

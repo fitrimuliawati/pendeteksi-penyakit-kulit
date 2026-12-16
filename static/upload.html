@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <title>Deteksi Foto Kulit - DermaScan AI</title>
+  <link rel="shortcut icon" href="/static/images/favicon.png">
+  <link rel="stylesheet" href="/static/css/mobile-app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-profile-bar">
+      <div class="profile-left">
+        <a href="/" class="icon-circle-btn" aria-label="Kembali">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </a>
+        <div class="greeting-text">
+          <span class="greeting-name">Deteksi Kulit</span>
+        </div>
+      </div>
+    </header>
+
+    <form id="uploadForm" action="/uploaded" method="post" enctype="multipart/form-data">
+      <!-- Preview Box -->
+      <div id="previewBox" class="upload-preview-box">
+        <img id="previewImg" class="upload-preview-img" alt="Pratinjau foto kulit">
+        <div id="placeholder">
+          <div class="category-icon-circle" style="margin:0 auto; width:64px; height:64px;">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <p class="upload-placeholder-title">Belum ada foto dipilih</p>
+          <p class="upload-placeholder-sub">Ambil foto dengan kamera atau pilih dari galeri</p>
+        </div>
+        <span id="fileNameChip" class="file-name-chip"></span>
+      </div>
+
+      <!-- Hidden File Input -->
+      <input id="fileInput" class="hidden-input" type="file" name="file" accept="image/*,.jxl" required>
+
+      <!-- Camera & Gallery Buttons -->
+      <div class="upload-actions">
+        <button type="button" id="btnCamera" class="btn-soft">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Kamera
+        </button>
+        <button type="button" id="btnGallery" class="btn-soft">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          Galeri
+        </button>
+      </div>
+
+      <button type="submit" id="btnAnalyze" class="btn-purple">
+        Analisis
+      </button>
+    </form>
+
+    <div class="soft-card" style="margin-top: 18px;">
+      <p style="margin:0 0 8px 0; font-size:14px; font-weight:800;">Tips Hasil Lebih Akurat</p>
+      <p style="margin:0 0 6px 0; font-size:12.5px; color:#52525b;">• Foto dari jarak dekat hingga tekstur kulit terlihat tajam.</p>
+      <p style="margin:0; font-size:12.5px; color:#52525b;">• Gunakan pencahayaan terang dan hindari foto buram.</p>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>Perhatian:</strong> Sistem ini membantu skrining awal 31 penyakit kulit dan bukan pengganti diagnosis dokter spesialis kulit.
+    </div>
+
+    <!-- Floating Purple Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
+    <nav class="floating-nav" aria-label="Navigasi Utama">
+      <a href="/" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span>Beranda</span>
+      </a>
+      <a href="/static/upload.html" class="floating-nav-item active">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Deteksi</span>
+      </a>
+      <button type="button" id="navInfo" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Info</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="overlay-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; font-size:17px;">Tentang DermaScan AI</h3>
+      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 12px 0;">
+        Aplikasi ini menggunakan model Deep Learning <strong>DINOv2</strong> yang berjalan lokal di server Anda untuk mengenali <strong>31 jenis penyakit kulit</strong> secara cepat.
+      </p>
+      <div class="disclaimer-box" style="margin-bottom:14px;">
+        <strong>Disclaimer Medis:</strong> Hasil ini hanya untuk skrining awal, bukan pengganti diagnosis resmi dokter spesialis kulit (Sp.DVE / Sp.KK).
+      </div>
+      <button type="button" id="closeInfoModal" class="btn-purple" style="padding:12px;">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- Live Camera Modal -->
+  <div id="cameraModal" class="overlay-backdrop">
+    <div class="camera-modal-card">
+      <div class="camera-header">
+        <span class="camera-title">Kamera Langsung</span>
+        <button type="button" id="btnCloseCamera" class="camera-close-btn" aria-label="Tutup Kamera">✕</button>
+      </div>
+      <div class="camera-video-wrap">
+        <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+      </div>
+      <div class="camera-controls">
+        <button type="button" id="btnFlipCamera" class="camera-flip-btn">🔄 Balik</button>
+        <button type="button" id="btnCapturePhoto" class="camera-shutter-btn">📸 Ambil Foto</button>
+      </div>
+      <canvas id="cameraCanvas" style="display:none;"></canvas>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="overlay-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <div class="spinner"></div>
+      <strong style="display:block; font-size:16px; margin-bottom:4px;">Menganalisis Foto...</strong>
+      <span style="font-size:13px; color:#71717a;">Model AI DINOv2 sedang memeriksa pola kulit Anda</span>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const btnCamera = document.getElementById('btnCamera');
+    const btnGallery = document.getElementById('btnGallery');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const placeholder = document.getElementById('placeholder');
+    const fileNameChip = document.getElementById('fileNameChip');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    // Live Camera Elements
+    const cameraModal = document.getElementById('cameraModal');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const cameraCanvas = document.getElementById('cameraCanvas');
+    const btnCloseCamera = document.getElementById('btnCloseCamera');
+    const btnFlipCamera = document.getElementById('btnFlipCamera');
+    const btnCapturePhoto = document.getElementById('btnCapturePhoto');
+
+    let currentStream = null;
+    let facingMode = 'environment';
+
+    function stopCameraStream() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+        currentStream = null;
+      }
+      cameraVideo.srcObject = null;
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Browser tidak mendukung kamera langsung. Pastikan mengakses lewat localhost atau HTTPS.');
+        return;
+      }
+      stopCameraStream();
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        cameraVideo.srcObject = currentStream;
+        cameraModal.classList.add('show');
+      } catch (err) {
+        try {
+          // Fallback ke kamera default apa saja (misal webcam laptop)
+          currentStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          cameraVideo.srcObject = currentStream;
+          cameraModal.classList.add('show');
+        } catch (err2) {
+          alert('Tidak dapat mengakses kamera. Pastikan izin kamera di browser sudah diizinkan.');
+        }
+      }
+    }
+
+    btnCamera.addEventListener('click', () => {
+      startCamera();
+    });
+
+    btnCloseCamera.addEventListener('click', () => {
+      stopCameraStream();
+      cameraModal.classList.remove('show');
+    });
+
+    btnFlipCamera.addEventListener('click', () => {
+      facingMode = (facingMode === 'environment') ? 'user' : 'environment';
+      startCamera();
+    });
+
+    btnCapturePhoto.addEventListener('click', () => {
+      if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+
+      cameraCanvas.width = cameraVideo.videoWidth;
+      cameraCanvas.height = cameraVideo.videoHeight;
+      const ctx = cameraCanvas.getContext('2d');
+      ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+
+      cameraCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const capturedFile = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(capturedFile);
+        fileInput.files = dt.files;
+
+        previewImg.src = URL.createObjectURL(blob);
+        previewImg.style.display = 'block';
+        placeholder.style.display = 'none';
+        fileNameChip.textContent = capturedFile.name;
+        fileNameChip.style.display = 'inline-block';
+        previewBox.classList.add('has-image');
+
+        stopCameraStream();
+        cameraModal.classList.remove('show');
+      }, 'image/jpeg', 0.92);
+    });
+
+    btnGallery.addEventListener('click', () => {
+      fileInput.removeAttribute('capture');
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      fileNameChip.textContent = file.name;
+      fileNameChip.style.display = 'inline-block';
+      previewBox.classList.add('has-image');
+
+      if (file.name.toLowerCase().endsWith('.jxl')) {
+        previewImg.style.display = 'none';
+        placeholder.style.display = 'block';
+        placeholder.querySelector('.upload-placeholder-title').textContent = 'File .JXL siap dianalisis';
+        placeholder.querySelector('.upload-placeholder-sub').textContent = 'Akan dikonversi otomatis oleh server';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = 'block';
+        placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    uploadForm.addEventListener('submit', (e) => {
+      if (!fileInput.files || !fileInput.files.length) {
+        e.preventDefault();
+        alert('Silakan pilih atau ambil foto kulit terlebih dahulu.');
+        return;
+      }
+      loadingOverlay.classList.add('show');
+    });
+
+    const infoModal = document.getElementById('infoModal');
+    document.getElementById('navInfo').addEventListener('click', () => infoModal.classList.add('show'));
+    document.getElementById('closeInfoModal').addEventListener('click', () => infoModal.classList.remove('show'));
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.remove('show'); });
+  </script>
+</body>
+</html>

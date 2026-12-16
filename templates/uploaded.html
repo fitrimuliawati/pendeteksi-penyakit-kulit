@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <title>Hasil Analisis - DermaScan AI</title>
+  <link rel="shortcut icon" href="/static/images/favicon.png">
+  <link rel="stylesheet" href="/static/css/mobile-app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-profile-bar">
+      <div class="profile-left">
+        <a href="/static/upload.html" class="icon-circle-btn" aria-label="Kembali">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </a>
+        <div class="greeting-text">
+          <span class="greeting-hi">Selesai • {{time_diff}} detik</span>
+          <span class="greeting-name">Hasil Analisis</span>
+        </div>
+      </div>
+      <span class="view-all-pill">AI</span>
+    </header>
+
+    <img src="/static/data/{{img_file}}" alt="Foto yang dianalisis" class="result-photo">
+
+    {% if status == 'not_skin' %}
+    <!-- Not Skin Card -->
+    <section class="result-highlight" style="background: #fef2f2; border-color: #fecaca;">
+      <div class="result-tag" style="color: #dc2626;">Peringatan Deteksi</div>
+      <h1 class="result-disease" style="color: #991b1b;">Bukan Gambar Kulit</h1>
+      <p style="margin: 0 0 12px 0; font-size: 13.5px; color: #7f1d1d; line-height: 1.5;">
+        Gambar yang Anda unggah tidak terdeteksi sebagai kulit manusia. Silakan unggah foto area kulit yang jelas dan fokus.
+      </p>
+      <div class="result-meta">
+        <span style="color:#991b1b;">Keyakinan Bukan Kulit</span>
+        <span class="result-percent" style="color:#dc2626;">{{acc}}</span>
+      </div>
+      <div class="progress-track" style="background:#fee2e2;">
+        <div class="progress-fill" style="width: {{acc}}; background: linear-gradient(90deg, #f87171, #dc2626);"></div>
+      </div>
+    </section>
+
+    {% elif status == 'healthy' %}
+    <!-- Healthy Skin Card -->
+    <section class="result-highlight" style="background: #ecfdf5; border-color: #a7f3d0;">
+      <div class="result-tag" style="color: #059669;">Kondisi Kulit</div>
+      <h1 class="result-disease" style="color: #065f46;">Kulit Sehat</h1>
+      <p style="margin: 0 0 12px 0; font-size: 13.5px; color: #047857; line-height: 1.5;">
+        Kulit terlihat sehat dan normal, tidak terdeteksi tanda penyakit kulit yang jelas pada gambar ini.
+      </p>
+      <div class="result-meta">
+        <span style="color:#065f46;">Tingkat Keyakinan</span>
+        <span class="result-percent" style="color:#059669;">{{acc}}</span>
+      </div>
+      <div class="progress-track" style="background:#d1fae5;">
+        <div class="progress-fill" style="width: {{acc}}; background: linear-gradient(90deg, #34d399, #059669);"></div>
+      </div>
+    </section>
+
+    {% else %}
+    <!-- Disease Detected Card -->
+    <section class="result-highlight">
+      <div class="result-tag">Prediksi Utama AI</div>
+      <h1 class="result-disease">{{predictions}}</h1>
+      <div class="result-meta">
+        <span>Tingkat Keyakinan</span>
+        <span class="result-percent">{{acc}}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{acc}};"></div>
+      </div>
+    </section>
+
+    <!-- Top 3 Possibilities -->
+    {% if top3 %}
+    <section class="soft-card">
+      <p style="margin:0 0 12px 0; font-size:15px; font-weight:800;">3 Kemungkinan Teratas</p>
+      {% for item in top3 %}
+      <div class="top3-item">
+        <div class="top3-row">
+          <span class="top3-name">{{ loop.index }}. {{ item.label }}</span>
+          <span class="top3-prob">{{ item.prob }}%</span>
+        </div>
+        <div class="progress-track" style="height:6px;">
+          <div class="progress-fill" style="width: {{ item.prob }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endif %}
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top: 6px;">
+      <a href="/static/upload.html" class="btn-purple">Analisis Foto Lain</a>
+      <a href="/" class="btn-soft">Kembali ke Beranda</a>
+    </div>
+
+    <!-- Floating Purple Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
+    <nav class="floating-nav" aria-label="Navigasi Utama">
+      <a href="/" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span>Beranda</span>
+      </a>
+      <a href="/static/upload.html" class="floating-nav-item active">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Deteksi</span>
+      </a>
+      <button type="button" id="navInfo" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Info</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Info Modal -->
+  <div id="infoModal" class="overlay-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; font-size:17px;">Tentang DermaScan AI</h3>
+      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 12px 0;">
+        Aplikasi ini menggunakan model Deep Learning <strong>TinyCLIP + DINOv2</strong> yang berjalan lokal untuk mendeteksi apakah gambar merupakan kulit, kulit sehat, atau indikasi dari <strong>31 jenis penyakit kulit</strong>.
+      </p>
+      <div class="disclaimer-box" style="margin-bottom:14px;">
+        <strong>Disclaimer Medis:</strong> Hasil ini hanya untuk skrining awal, bukan pengganti diagnosis resmi dokter spesialis kulit (Sp.DVE / Sp.KK).
+      </div>
+      <button type="button" id="closeInfoModal" class="btn-purple" style="padding:12px;">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    const infoModal = document.getElementById('infoModal');
+    document.getElementById('navInfo').addEventListener('click', () => infoModal.classList.add('show'));
+    document.getElementById('closeInfoModal').addEventListener('click', () => infoModal.classList.remove('show'));
+    infoModal.addEventListener('click', (e) => { if (e.target === infoModal) infoModal.classList.remove('show'); });
+  </script>
+</body>
+</html>
