@@ -115,7 +115,7 @@
       <div class="camera-header">
         <span class="camera-title">Kamera Langsung</span>
         <div style="display:flex; align-items:center; gap:8px;">
-          <button type="button" id="btnToggleMirror" class="camera-mirror-btn" aria-label="Toggle Mirror">🪞 Mirror</button>
+          <button type="button" id="btnToggleMirror" class="camera-mirror-btn" aria-label="Toggle Mirror">Mirror</button>
           <button type="button" id="btnCloseCamera" class="camera-close-btn" aria-label="Tutup Kamera">✕</button>
         </div>
       </div>
@@ -123,8 +123,8 @@
         <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
       </div>
       <div class="camera-controls">
-        <button type="button" id="btnFlipCamera" class="camera-flip-btn">🔄 Balik</button>
-        <button type="button" id="btnCapturePhoto" class="camera-shutter-btn">📸 Ambil Foto</button>
+        <button type="button" id="btnFlipCamera" class="camera-flip-btn">Balik</button>
+        <button type="button" id="btnCapturePhoto" class="camera-shutter-btn">Ambil Foto</button>
       </div>
       <canvas id="cameraCanvas" style="display:none;"></canvas>
     </div>
@@ -166,11 +166,18 @@
     function updateMirrorUI() {
       cameraVideo.classList.toggle('mirrored', isMirrored);
       btnToggleMirror.classList.toggle('active', isMirrored);
-      btnToggleMirror.textContent = isMirrored ? '🪞 Mirror: ON' : '🪞 Mirror: OFF';
+      btnToggleMirror.textContent = isMirrored ? 'Mirror: ON' : 'Mirror: OFF';
     }
 
-    function applyAutoMirrorFromStream() {
-      isMirrored = false;
+    function applyAutoMirrorFromStream(stream, fallbackUsed) {
+      const track = stream.getVideoTracks()[0];
+      const settings = track && track.getSettings ? track.getSettings() : {};
+      // Kamera depan ('user') atau webcam laptop (facingMode tidak 'environment') otomatis mirror
+      if (settings.facingMode === 'environment' && !fallbackUsed) {
+        isMirrored = false;
+      } else {
+        isMirrored = true;
+      }
       updateMirrorUI();
     }
 
