@@ -4,6 +4,7 @@ Diadaptasi dari denilgabani/skin-disease-detection-edge
 """
 
 import os
+import threading
 import time
 import traceback
 from flask import Flask, redirect, render_template, request, url_for
@@ -83,8 +84,12 @@ def upload_file():
         )
 
 
+# Mulai muat model di background saat gunicorn/server menyala
+threading.Thread(target=get_model, daemon=True).start()
+
+
 if __name__ == "__main__":
-    print("Memuat model AI DINOv2 (31 Penyakit Kulit)...", flush=True)
-    get_model()
-    print("Model AI siap! Menjalankan server di http://127.0.0.1:5000", flush=True)
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    print(f"Menjalankan server di http://{host}:{port}", flush=True)
+    app.run(host=host, port=port, debug=False)
