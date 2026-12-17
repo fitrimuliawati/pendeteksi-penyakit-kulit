@@ -1,168 +1,161 @@
 """
-Pendeteksi 31 Penyakit Kulit berbasis Deep Learning (TinyCLIP Gatekeeper + DINOv2)
-Tahap 1: Deteksi Bukan Kulit vs Kulit Sehat vs Indikasi Penyakit (TinyCLIP)
-Tahap 2: Klasifikasi 31 Penyakit Kulit Klinis (DINOv2)
+Pendeteksi Penyakit Kulit berbasis Gemini Vision API (Ringan & Siap Vercel)
+Mendeteksi:
+1. Bukan Gambar Kulit
+2. Kulit Sehat
+3. Indikasi Penyakit Kulit + 3 Kemungkinan Teratas (Bahasa Indonesia)
 """
 
+import base64
+import io
+import json
 import os
-import threading
-import torch
+import requests
 from PIL import Image
+
 try:
     import pillow_jxl  # noqa: F401
 except ImportError:
     pass
-from transformers import (
-    AutoImageProcessor,
-    AutoModelForImageClassification,
-    CLIPModel,
-    CLIPProcessor,
-)
 
-os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
-
-CLIP_MODEL_NAME = "wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M"
-DINO_MODEL_NAME = "Jayanth2002/dinov2-base-finetuned-SkinDisease"
-
-SKIN_CHECK_LABELS = [
-    "a photo of human skin, hand, arm, face, or body part",
-    "a medical close-up photo of human skin lesion, rash, mole, or skin disease",
-    "a photo of a flower, plant, illustration, drawing, building, landscape, food, animal, or object without human skin",
-    "a drawing, floral pattern, artwork, wallpaper, or graphic design",
+MODELS = [
+    "gemini-3.1-flash-lite-preview",
+    "gemini-flash-lite-latest",
 ]
 
-HEALTH_CHECK_LABELS = [
-    "smooth, clean, clear, healthy normal human skin with even skin tone and no blemishes",
-    "a beauty skincare photo of smooth healthy human face, neck, shoulder, or hands",
-    "human skin with a visible skin disease, rash, red patch, scaly plaque, blister, sore, peeling skin, or wound",
-    "dermatology clinical photo of infected, inflamed, discolored, bumpy, or damaged skin lesion",
-]
-
-LABEL_ID_MAP = {
-    "Basal Cell Carcinoma": "Karsinoma Sel Basal (Basal Cell Carcinoma)",
-    "Darier_s Disease": "Penyakit Darier (Darier's Disease)",
-    "Epidermolysis Bullosa Pruriginosa": "Epidermolisis Bulosa Pruriginosa",
-    "Hailey-Hailey Disease": "Penyakit Hailey-Hailey (Pemfigus Jinak Familial)",
-    "Herpes Simplex": "Herpes Simpleks (Infeksi Virus Herpes)",
-    "Impetigo": "Impetigo (Infeksi Bakteri Kulit)",
-    "Larva Migrans": "Cutaneous Larva Migrans (Infeksi Cacing Kulit)",
-    "Leprosy Borderline": "Kusta Tipe Borderline (Morbus Hansen)",
-    "Leprosy Lepromatous": "Kusta Tipe Lepromatosa (Morbus Hansen)",
-    "Leprosy Tuberculoid": "Kusta Tipe Tuberkuloid (Morbus Hansen)",
-    "Lichen Planus": "Liken Planus (Lichen Planus)",
-    "Lupus Erythematosus Chronicus Discoides": "Lupus Eritematosus Diskoid Kronis",
-    "Melanoma": "Melanoma (Kanker Kulit Ganas)",
-    "Molluscum Contagiosum": "Moluskum Kontagiosum (Infeksi Virus Kulit)",
-    "Mycosis Fungoides": "Mikosis Fungoides (Limfoma Kulit)",
-    "Neurofibromatosis": "Neurofibromatosis",
-    "Papilomatosis Confluentes And Reticulate": "Papilomatosis Konfluen dan Retikulata",
-    "Pediculosis Capitis": "Pedikulosis Kapitis (Kutu Rambut)",
-    "Pityriasis Rosea": "Pitiriasis Rosea (Ruam Kulit Bersisik)",
-    "Porokeratosis Actinic": "Porokeratosis Aktinik",
-    "Psoriasis": "Psoriasis (Peradangan Kulit Kronis Bersisik)",
-    "Tinea Corporis": "Tinea Korporis (Kurap / Infeksi Jamur Kulit)",
-    "Tinea Nigra": "Tinea Nigra (Infeksi Jamur Bercak Gelap)",
-    "Tungiasis": "Tungiasis (Infeksi Kutu Pasir)",
-    "actinic keratosis": "Keratosis Aktinik (Keratosis Surya)",
-    "dermatofibroma": "Dermatofibroma (Benjolan Kulit Jinak)",
-    "nevus": "Nevus Melanositik (Tahi Lalat Jinak)",
-    "pigmented benign keratosis": "Keratosis Jinak Berpigmen",
-    "seborrheic keratosis": "Keratosis Seboroik (Kutil Penuaan Jinak)",
-    "squamous cell carcinoma": "Karsinoma Sel Skuamosa (Kanker Kulit)",
-    "vascular lesion": "Lesi Vaskular (Lesi Pembuluh Darah Kulit)",
+PROMPT = """Kamu adalah asisten skrining awal dermatologi berbasis visual.
+Analisis gambar yang diberikan dan kembalikan HANYA JSON valid (tanpa markdown) dengan struktur persis berikut:
+{
+  "status": "not_skin" | "healthy" | "disease",
+  "disease": "string",
+  "accuracy": number,
+  "summary": "string",
+  "top3": [
+    {"label": "string", "prob": number},
+    {"label": "string", "prob": number},
+    {"label": "string", "prob": number}
+  ]
 }
 
-_clip_processor = None
-_clip_model = None
-_dino_processor = None
-_dino_model = None
-_lock = threading.Lock()
+Aturan ketat:
+1. Jika gambar BUKAN kulit manusia (misalnya bunga, ilustrasi, bangunan, benda, hewan, makanan, teks, pemandangan):
+   - status = "not_skin"
+   - disease = "Bukan Gambar Kulit"
+   - accuracy = angka 85-99
+   - summary = "Gambar yang diunggah tidak terdeteksi sebagai kulit manusia."
+   - top3 = []
+2. Jika gambar adalah kulit manusia yang terlihat SEHAT / normal / mulus tanpa ruam, luka, lenting, bercak penyakit, atau lesi mencolok:
+   - status = "healthy"
+   - disease = "Kulit Sehat"
+   - accuracy = angka 80-98
+   - summary = "Kulit terlihat sehat dan normal, tidak tampak tanda penyakit kulit yang jelas."
+   - top3 = []
+3. Jika gambar adalah kulit manusia yang menunjukkan indikasi kelainan/penyakit kulit (misalnya Herpes Simpleks/Zoster, Jerawat/Acne, Kurap/Tinea Korporis, Psoriasis, Eksim/Dermatitis, Impetigo, Melanoma, Karsinoma, Kusta, Biduran, Panu, dll.):
+   - status = "disease"
+   - disease = nama penyakit paling mungkin dalam Bahasa Indonesia (format: "Nama Indonesia (Istilah Medis)")
+   - accuracy = estimasi tingkat keyakinan 40-98 (sesuai kejelasan visual)
+   - summary = 1-2 kalimat singkat dalam Bahasa Indonesia mengenai ciri visual yang tampak (bukan diagnosis resmi).
+   - top3 = tepat 3 kemungkinan teratas urut dari prob tertinggi ke terendah, dengan top3[0].label == disease dan top3[0].prob == accuracy.
+"""
 
 
-def _load_pretrained(cls, model_name):
-    try:
-        return cls.from_pretrained(model_name, local_files_only=True)
-    except Exception:
-        return cls.from_pretrained(model_name)
+def _get_api_key():
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    # Fallback baca .env lokal saat pengembangan
+    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    if os.path.exists(env_path):
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("GEMINI_API_KEY="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
 
 
-def get_model():
-    global _clip_processor, _clip_model, _dino_processor, _dino_model
-    with _lock:
-        if _clip_processor is None or _clip_model is None:
-            _clip_processor = _load_pretrained(CLIPProcessor, CLIP_MODEL_NAME)
-            _clip_model = _load_pretrained(CLIPModel, CLIP_MODEL_NAME)
-            _clip_model.eval()
-        if _dino_processor is None or _dino_model is None:
-            _dino_processor = _load_pretrained(AutoImageProcessor, DINO_MODEL_NAME)
-            _dino_model = _load_pretrained(AutoModelForImageClassification, DINO_MODEL_NAME)
-            _dino_model.eval()
-    return _clip_processor, _clip_model, _dino_processor, _dino_model
+def prepare_image_jpeg_b64(file_bytes):
+    """Konversi gambar apa pun (JPG/PNG/WEBP/JXL) ke JPEG base64 max 1024px."""
+    with Image.open(io.BytesIO(file_bytes)) as img:
+        rgb = img.convert("RGB")
+        rgb.thumbnail((1024, 1024))
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=88)
+        jpg_bytes = buf.getvalue()
+    return base64.b64encode(jpg_bytes).decode("ascii")
 
 
-def pred_at_edge(input_img):
-    clip_processor, clip_model, dino_processor, dino_model = get_model()
+def pred_from_bytes(file_bytes):
+    api_key = _get_api_key()
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY belum diatur. Tambahkan GEMINI_API_KEY di Environment Variables Vercel atau file .env lokal."
+        )
 
-    with Image.open(input_img) as img:
-        image = img.convert("RGB")
-
-    # Tahap 1A: Cek apakah gambar ini kulit manusia atau bukan kulit
-    inp_skin = clip_processor(text=SKIN_CHECK_LABELS, images=image, return_tensors="pt", padding=True)
-    with torch.no_grad():
-        skin_probs = clip_model(**inp_skin).logits_per_image.softmax(dim=-1)[0].tolist()
-
-    skin_score = skin_probs[0] + skin_probs[1]
-    not_skin_score = skin_probs[2] + skin_probs[3]
-
-    if skin_score < 0.50:
-        acc = round(not_skin_score * 100, 2)
-        print(f"[Prediksi] Bukan Gambar Kulit ({acc}%)", flush=True)
-        return {
-            "status": "not_skin",
-            "disease": "Bukan Gambar Kulit",
-            "accuracy": acc,
-            "top3": [],
-        }
-
-    # Tahap 1B: Cek apakah kulit sehat atau terindikasi penyakit
-    inp_health = clip_processor(text=HEALTH_CHECK_LABELS, images=image, return_tensors="pt", padding=True)
-    with torch.no_grad():
-        health_probs = clip_model(**inp_health).logits_per_image.softmax(dim=-1)[0].tolist()
-
-    healthy_score = health_probs[0] + health_probs[1]
-
-    # Tahap 2: Jalankan DINOv2 untuk 31 penyakit kulit
-    inputs = dino_processor(images=image, return_tensors="pt")
-    with torch.no_grad():
-        outputs = dino_model(**inputs)
-        probs = torch.nn.functional.softmax(outputs.logits, dim=-1)[0]
-
-    top_probs, top_indices = torch.topk(probs, k=3)
-    top3 = []
-    for prob, idx in zip(top_probs.tolist(), top_indices.tolist()):
-        raw_label = dino_model.config.id2label[idx]
-        label_id = LABEL_ID_MAP.get(raw_label, raw_label)
-        top3.append({"label": label_id, "prob": round(prob * 100, 2)})
-
-    top_disease_prob = top3[0]["prob"]
-
-    # Nyatakan Kulit Sehat jika TinyCLIP yakin sehat (>=65%) dan DINOv2 tidak sangat yakin penyakit (<75%)
-    if healthy_score >= 0.65 and top_disease_prob < 75.0:
-        acc = round(healthy_score * 100, 2)
-        print(f"[Prediksi] Kulit Sehat ({acc}%)", flush=True)
-        return {
-            "status": "healthy",
-            "disease": "Kulit Sehat",
-            "accuracy": acc,
-            "top3": [],
-        }
-
-    disease = top3[0]["label"]
-    accuracy = top_disease_prob
-    print(f"[Prediksi] {disease}: {accuracy}%", flush=True)
-    return {
-        "status": "disease",
-        "disease": disease,
-        "accuracy": accuracy,
-        "top3": top3,
+    b64_img = prepare_image_jpeg_b64(file_bytes)
+    payload = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {"text": PROMPT},
+                    {"inlineData": {"mimeType": "image/jpeg", "data": b64_img}},
+                ],
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.1,
+            "responseMimeType": "application/json",
+        },
     }
+
+    last_err = None
+    for model_name in MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            resp = requests.post(url, json=payload, timeout=25)
+            if resp.status_code != 200:
+                last_err = f"HTTP {resp.status_code}: {resp.text[:200]}"
+                continue
+
+            data = resp.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            # Bersihkan jika model membungkus dengan ```json
+            if text.startswith("```"):
+                text = text.strip("`")
+                if text.startswith("json"):
+                    text = text[4:].strip()
+
+            parsed = json.loads(text)
+            status = parsed.get("status", "disease")
+            if status not in ("not_skin", "healthy", "disease"):
+                status = "disease"
+
+            disease = str(parsed.get("disease") or "Tidak Diketahui")
+            accuracy = float(parsed.get("accuracy") or 0.0)
+            accuracy = max(0.0, min(100.0, round(accuracy, 2)))
+            summary = str(parsed.get("summary") or "")
+            raw_top3 = parsed.get("top3") if status == "disease" else []
+            top3 = []
+            if isinstance(raw_top3, list):
+                for item in raw_top3[:3]:
+                    if isinstance(item, dict) and item.get("label"):
+                        top3.append(
+                            {
+                                "label": str(item["label"]),
+                                "prob": max(0.0, min(100.0, round(float(item.get("prob", 0)), 2))),
+                            }
+                        )
+
+            return {
+                "status": status,
+                "disease": disease,
+                "accuracy": accuracy,
+                "summary": summary,
+                "top3": top3,
+                "img_data_uri": f"data:image/jpeg;base64,{b64_img}",
+            }
+        except Exception as exc:
+            last_err = str(exc)
+
+    raise RuntimeError(f"Gagal menghubungi Gemini API: {last_err}")

@@ -26,7 +26,7 @@
       <span class="view-all-pill">AI</span>
     </header>
 
-    <img src="/static/data/{{img_file}}" alt="Foto yang dianalisis" class="result-photo">
+    <img src="{{img_data_uri}}" alt="Foto yang dianalisis" class="result-photo">
 
     {% if status == 'not_skin' %}
     <!-- Not Skin Card -->
@@ -65,8 +65,11 @@
     {% else %}
     <!-- Disease Detected Card -->
     <section class="result-highlight">
-      <div class="result-tag">Prediksi Utama AI</div>
+      <div class="result-tag">Prediksi Utama</div>
       <h1 class="result-disease">{{predictions}}</h1>
+      {% if summary %}
+      <p style="margin: 0 0 12px 0; font-size: 13px; color: #475569; line-height: 1.5;">{{summary}}</p>
+      {% endif %}
       <div class="result-meta">
         <span>Tingkat Keyakinan</span>
         <span class="result-percent">{{acc}}</span>

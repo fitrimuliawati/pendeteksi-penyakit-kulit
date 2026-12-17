@@ -1,26 +1,23 @@
 """
 Aplikasi Web Pendeteksi Penyakit Kulit (Bahasa Indonesia)
-Diadaptasi dari denilgabani/skin-disease-detection-edge
+Ringan, memproses gambar di memori, siap deploy ke Vercel & lokal.
 """
 
 import os
-import threading
 import time
 import traceback
 from flask import Flask, redirect, render_template, request, url_for
-from PIL import Image
-try:
-    import pillow_jxl  # noqa: F401
-except ImportError:
-    pass
-from werkzeug.utils import secure_filename
-from edge_app import get_model, pred_at_edge
+from edge_app import pred_from_bytes
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-
-UPLOAD_FOLDER = os.path.join("static", "data")
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # Maks 10 MB
 
 
 @app.route("/")
@@ -44,23 +41,8 @@ def upload_file():
 
     start = time.time()
     try:
-        raw_name = secure_filename(skin_image.filename)
-        if not raw_name:
-            raw_name = f"upload_{int(start)}.jpg"
-        filename = f"{int(start)}_{raw_name}"
-        path = os.path.join(UPLOAD_FOLDER, filename)
-        skin_image.save(path)
-
-        # Konversi format seperti .jxl ke .jpg agar bisa tampil di semua browser
-        if filename.lower().endswith(".jxl"):
-            jpg_filename = os.path.splitext(filename)[0] + ".jpg"
-            jpg_path = os.path.join(UPLOAD_FOLDER, jpg_filename)
-            with Image.open(path) as img:
-                img.convert("RGB").save(jpg_path, format="JPEG", quality=92)
-            filename = jpg_filename
-            path = jpg_path
-
-        result = pred_at_edge(path)
+        file_bytes = skin_image.read()
+        result = pred_from_bytes(file_bytes)
         end = time.time()
 
         return render_template(
@@ -69,23 +51,22 @@ def upload_file():
             status=result["status"],
             predictions=result["disease"],
             acc=f"{result['accuracy']:.2f}%",
+            summary=result["summary"],
             top3=result["top3"],
-            img_file=filename,
+            img_data_uri=result["img_data_uri"],
             time_diff=f"{end - start:.2f}",
         )
     except Exception as exc:
         traceback.print_exc()
         return (
+            f"<div style='font-family:sans-serif;max-width:420px;margin:40px auto;padding:20px;'>"
             f"<h3>Gagal menganalisis gambar</h3>"
             f"<p>Pastikan file yang diunggah adalah gambar valid (JPG/PNG/WEBP).</p>"
-            f"<p>Detail error: {exc}</p>"
-            f"<p><a href='/static/upload.html'>Kembali ke halaman unggah</a></p>",
+            f"<p style='color:#64748b;font-size:13px;'>Detail: {exc}</p>"
+            f"<p><a href='/static/upload.html'>Kembali ke halaman unggah</a></p>"
+            f"</div>",
             400,
         )
-
-
-# Mulai muat model di background saat gunicorn/server menyala
-threading.Thread(target=get_model, daemon=True).start()
 
 
 if __name__ == "__main__":
