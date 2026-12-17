@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="DermaScan">
+  <title>Informasi Penyakit Kulit - DermaScan AI</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="shortcut icon" href="/static/images/favicon.png">
+  <link rel="stylesheet" href="/static/css/mobile-app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-profile-bar" style="margin-bottom: 14px;">
+      <div class="profile-left">
+        <a href="/" class="icon-circle-btn" aria-label="Kembali">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </a>
+        <div class="greeting-text">
+          <span class="greeting-name">Informasi Penyakit Kulit</span>
+          <span class="greeting-hi" id="resultCounter">31 Kondisi Kulit</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search Input -->
+    <div class="search-row" style="margin-bottom: 12px;">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Cari nama atau gejala penyakit kulit...">
+      </div>
+    </div>
+
+    <!-- Category Filter Chips -->
+    <div class="filter-chips" id="filterChips">
+      <button type="button" class="filter-chip active" data-cat="semua">Semua (31)</button>
+      <button type="button" class="filter-chip" data-cat="jamur">Jamur</button>
+      <button type="button" class="filter-chip" data-cat="virus">Virus</button>
+      <button type="button" class="filter-chip" data-cat="bakteri">Bakteri</button>
+      <button type="button" class="filter-chip" data-cat="parasit">Parasit</button>
+      <button type="button" class="filter-chip" data-cat="radang">Peradangan</button>
+      <button type="button" class="filter-chip" data-cat="kanker">Kanker &amp; Lesi</button>
+      <button type="button" class="filter-chip" data-cat="genetik">Genetik</button>
+    </div>
+
+    <!-- Accordion List of All 31 Skin Diseases -->
+    <div id="diseaseAccordion" class="info-accordion-list"></div>
+
+    <!-- Quick Action CTA -->
+    <a href="/static/upload.html" class="btn-purple" style="margin-bottom: 14px;">
+      Mulai Deteksi Kulit Sekarang
+    </a>
+
+    <!-- Disclaimer Box -->
+    <div class="disclaimer-box">
+      <strong>Disclaimer Medis:</strong> Hasil ini hanya untuk skrining awal, bukan pengganti diagnosis resmi dokter spesialis kulit (Sp.DVE / Sp.KK).
+    </div>
+
+    <!-- Floating Blue Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
+    <nav class="floating-nav" aria-label="Navigasi Utama">
+      <a href="/" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+        <span>Beranda</span>
+      </a>
+      <a href="/static/upload.html" class="floating-nav-item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Deteksi</span>
+      </a>
+      <a href="/informasi" class="floating-nav-item active">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Info</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    const DISEASES = [
+      {
+        title: "Tinea Korporis (Kurap)",
+        latin: "Tinea Corporis",
+        cat: "jamur",
+        badge: "Jamur",
+        desc: "Infeksi jamur dermatofita pada kulit tubuh yang menular melalui kontak langsung atau barang pribadi.",
+        ciri: "Bercak kemerahan berbentuk cincin dengan tepi lebih aktif/meninggi, bersisik, dan terasa sangat gatal."
+      },
+      {
+        title: "Tinea Nigra",
+        latin: "Tinea Nigra",
+        cat: "jamur",
+        badge: "Jamur",
+        desc: "Infeksi jamur superfisial yang tidak berbahaya, biasanya muncul di telapak tangan atau telapak kaki.",
+        ciri: "Bercak datar berwarna cokelat tua hingga kehitaman tanpa rasa gatal atau peradangan, sering mirip tahi lalat."
+      },
+      {
+        title: "Herpes Simpleks",
+        latin: "Herpes Simplex",
+        cat: "virus",
+        badge: "Virus",
+        desc: "Infeksi virus HSV-1 atau HSV-2 yang dapat muncul di sekitar bibir, wajah, atau area kulit lain.",
+        ciri: "Lenting-lenting kecil berisi cairan yang berkelompok di atas dasar kulit kemerahan, terasa perih, panas, atau gatal."
+      },
+      {
+        title: "Moluskum Kontagiosum",
+        latin: "Molluscum Contagiosum",
+        cat: "virus",
+        badge: "Virus",
+        desc: "Infeksi virus pox pada kulit yang umum terjadi pada anak-anak maupun dewasa melalui kontak kulit.",
+        ciri: "Benjolan kecil berbentuk kubah sewarna kulit atau keputihan dengan cekungan kecil di bagian tengahnya."
+      },
+      {
+        title: "Impetigo",
+        latin: "Impetigo",
+        cat: "bakteri",
+        badge: "Bakteri",
+        desc: "Infeksi bakteri (Staphylococcus atau Streptococcus) pada lapisan kulit luar yang sangat mudah menular.",
+        ciri: "Luka lepuh atau koreng kekuningan seperti kerak madu, sering muncul di sekitar mulut, hidung, atau tangan."
+      },
+      {
+        title: "Kusta Tipe Borderline",
+        latin: "Leprosy Borderline (Morbus Hansen)",
+        cat: "bakteri",
+        badge: "Bakteri",
+        desc: "Bentuk infeksi bakteri Mycobacterium leprae yang berada di antara tipe tuberkuloid dan lepromatosa.",
+        ciri: "Bercak kulit kemerahan atau pucat berjumlah sedang dengan batas sebagian tegas dan disertai penurunan rasa (mati rasa)."
+      },
+      {
+        title: "Kusta Tipe Lepromatosa",
+        latin: "Leprosy Lepromatous (Morbus Hansen)",
+        cat: "bakteri",
+        badge: "Bakteri",
+        desc: "Bentuk kusta multibasiler yang menyebar lebih luas pada kulit dan saraf tepi bila tidak diobati.",
+        ciri: "Banyak bercak, penebalan kulit difus, atau benjolan (nodul) simetris di wajah, telinga, atau tubuh disertai gangguan saraf."
+      },
+      {
+        title: "Kusta Tipe Tuberkuloid",
+        latin: "Leprosy Tuberculoid (Morbus Hansen)",
+        cat: "bakteri",
+        badge: "Bakteri",
+        desc: "Bentuk kusta pausibasiler dengan respons imun tubuh yang lebih baik dan jumlah lesi terbatas.",
+        ciri: "Satu atau beberapa bercak pucat/kemerahan berbatas tegas, kering, tidak berkeringat, dan mati rasa."
+      },
+      {
+        title: "Cutaneous Larva Migrans",
+        latin: "Cutaneous Larva Migrans",
+        cat: "parasit",
+        badge: "Parasit",
+        desc: "Infeksi kulit akibat larva cacing tambang hewan yang masuk melalui kulit saat kontak dengan tanah/pasir.",
+        ciri: "Garis merah menonjol berkelok-kelok seperti terowongan di bawah kulit yang bergerak perlahan dan sangat gatal."
+      },
+      {
+        title: "Pedikulosis Kapitis (Kutu Rambut)",
+        latin: "Pediculosis Capitis",
+        cat: "parasit",
+        badge: "Parasit",
+        desc: "Infestasi parasit kutu pada kulit kepala dan batang rambut yang menular melalui kontak dekat.",
+        ciri: "Rasa gatal hebat di kulit kepala, bintik merah bekas gigitan, serta telur kutu berwarna putih menempel di rambut."
+      },
+      {
+        title: "Tungiasis (Kutu Pasir)",
+        latin: "Tungiasis",
+        cat: "parasit",
+        badge: "Parasit",
+        desc: "Infeksi parasit kutu pasir (Tunga penetrans) yang membenamkan diri ke dalam kulit, umumnya di kaki.",
+        ciri: "Benjolan putih keabu-abuan dengan titik hitam di bagian tengah, terasa nyeri, gatal, dan meradang."
+      },
+      {
+        title: "Psoriasis",
+        latin: "Psoriasis",
+        cat: "radang",
+        badge: "Peradangan",
+        desc: "Penyakit peradangan kulit kronis akibat gangguan autoimun yang mempercepat pergantian sel kulit.",
+        ciri: "Plak merah tebal tertutup sisik keperakan berlapis, sering muncul di siku, lutut, punggung bawah, atau kulit kepala."
+      },
+      {
+        title: "Liken Planus",
+        latin: "Lichen Planus",
+        cat: "radang",
+        badge: "Peradangan",
+        desc: "Kondisi peradangan kronis pada kulit, kuku, atau selaput lendir mulut yang berkaitan dengan sistem imun.",
+        ciri: "Bintil datar berwarna keunguan mengilap dengan garis putih halus di permukaannya dan terasa gatal."
+      },
+      {
+        title: "Pitiriasis Rosea",
+        latin: "Pityriasis Rosea",
+        cat: "radang",
+        badge: "Peradangan",
+        desc: "Ruam kulit jinak yang umumnya sembuh sendiri dalam 6–8 minggu, diduga terkait reaksi virus.",
+        ciri: "Diawali satu bercak oval bersisik lebih besar (herald patch), diikuti ruam kecil menyebar di dada/punggung seperti pola pohon cemara."
+      },
+      {
+        title: "Lupus Eritematosus Diskoid Kronis",
+        latin: "Lupus Erythematosus Chronicus Discoides",
+        cat: "radang",
+        badge: "Peradangan",
+        desc: "Bentuk lupus autoimun yang terutama menyerang kulit, sering dipicu atau diperparah paparan sinar matahari.",
+        ciri: "Bercak merah berbentuk koin berbatas tegas, bersisik, dapat meninggalkan bekas luka atau perubahan warna kulit."
+      },
+      {
+        title: "Papilomatosis Konfluen dan Retikulata",
+        latin: "Papilomatosis Confluentes And Reticulate",
+        cat: "radang",
+        badge: "Peradangan",
+        desc: "Kelainan kulit langka dan jinak yang biasanya muncul pada remaja atau dewasa muda di area dada dan punggung.",
+        ciri: "Bercak kecokelatan sedikit menebal yang menyatu di tengah dan membentuk pola seperti jaring di bagian tepi."
+      },
+      {
+        title: "Melanoma (Kanker Kulit Ganas)",
+        latin: "Melanoma",
+        cat: "kanker",
+        badge: "Kanker",
+        desc: "Jenis kanker kulit ganas yang berasal dari sel melanosit. Deteksi dini sangat penting agar dapat segera ditangani.",
+        ciri: "Bercak/tahi lalat tidak simetris, tepi tidak rata, warna tidak seragam (cokelat, hitam, biru, merah), diameter > 6 mm, atau cepat berubah (ABCDE)."
+      },
+      {
+        title: "Karsinoma Sel Basal (BCC)",
+        latin: "Basal Cell Carcinoma",
+        cat: "kanker",
+        badge: "Kanker",
+        desc: "Jenis kanker kulit yang paling sering terjadi, umumnya pada area yang sering terpapar sinar matahari. Jarang menyebar, namun merusak jaringan sekitar jika dibiarkan.",
+        ciri: "Benjolan mengilap seperti mutiara dengan pembuluh darah halus, atau luka yang mudah berdarah dan tidak kunjung sembuh."
+      },
+      {
+        title: "Karsinoma Sel Skuamosa (SCC)",
+        latin: "Squamous Cell Carcinoma",
+        cat: "kanker",
+        badge: "Kanker",
+        desc: "Kanker kulit yang berasal dari sel skuamosa epidermis, erat kaitannya dengan paparan sinar UV jangka panjang.",
+        ciri: "Bercak merah bersisik keras, benjolan berkerak, atau luka terbuka yang terasa nyeri dan sulit sembuh."
+      },
+      {
+        title: "Mikosis Fungoides",
+        latin: "Mycosis Fungoides",
+        cat: "kanker",
+        badge: "Kanker",
+        desc: "Bentuk limfoma sel-T kulit yang berkembang lambat dan pada tahap awal sering menyerupai eksim atau psoriasis.",
+        ciri: "Bercak kemerahan bersisik menetap yang perlahan menebal menjadi plak atau benjolan di area yang jarang terkena matahari."
+      },
+      {
+        title: "Keratosis Aktinik",
+        latin: "Actinic Keratosis",
+        cat: "kanker",
+        badge: "Prakanker",
+        desc: "Lesi kulit prakanker akibat kerusakan kulit kronis oleh sinar matahari (UV); sebagian kecil dapat berkembang menjadi SCC.",
+        ciri: "Bercak kasar, kering, bersisik tipis berwarna kemerahan atau kecokelatan di wajah, kulit kepala, atau punggung tangan."
+      },
+      {
+        title: "Porokeratosis Aktinik",
+        latin: "Porokeratosis Actinic",
+        cat: "kanker",
+        badge: "Lesi",
+        desc: "Gangguan keratinisasi kulit yang dipicu paparan sinar matahari kronis dan faktor genetik.",
+        ciri: "Bercak datar kecokelatan berbentuk cincin dengan tepi tipis meninggi seperti benang di lengan atau tungkai."
+      },
+      {
+        title: "Nevus Melanositik (Tahi Lalat Jinak)",
+        latin: "Melanocytic Nevus",
+        cat: "kanker",
+        badge: "Lesi Jinak",
+        desc: "Pertumbuhan jinak sel pigmen melanosit yang sangat umum dimiliki hampir semua orang.",
+        ciri: "Bintik atau benjolan kecil berwarna cokelat/hitam merata, bentuk simetris, tepi rapi, dan ukurannya stabil."
+      },
+      {
+        title: "Keratosis Seboroik",
+        latin: "Seborrheic Keratosis",
+        cat: "kanker",
+        badge: "Lesi Jinak",
+        desc: "Pertumbuhan kulit jinak yang sangat umum seiring bertambahnya usia (sering disebut kutil penuaan).",
+        ciri: "Plak kecokelatan atau kehitaman bertekstur kasar/berlilin yang tampak seperti menempel di permukaan kulit."
+      },
+      {
+        title: "Keratosis Jinak Berpigmen",
+        latin: "Pigmented Benign Keratosis",
+        cat: "kanker",
+        badge: "Lesi Jinak",
+        desc: "Kategori lesi keratosis jinak berpigmen termasuk lentigo surya dan keratosis menyerupai lichen-planus.",
+        ciri: "Bercak kecokelatan datar atau sedikit menebal akibat penuaan dan paparan sinar UV; bersifat jinak namun kadang perlu dibedakan dari melanoma."
+      },
+      {
+        title: "Dermatofibroma",
+        latin: "Dermatofibroma",
+        cat: "kanker",
+        badge: "Lesi Jinak",
+        desc: "Benjolan kulit jinak yang sering muncul sebagai reaksi terhadap trauma ringan seperti gigitan serangga.",
+        ciri: "Benjolan kecil keras berwarna kecokelatan/kemerahan (sering di tungkai) yang sedikit mencekung saat dicubit dari samping."
+      },
+      {
+        title: "Lesi Vaskular",
+        latin: "Vascular Lesion",
+        cat: "kanker",
+        badge: "Vaskular",
+        desc: "Kelainan pembuluh darah jinak pada kulit seperti angioma ceri, angiokeratoma, atau granuloma piogenik.",
+        ciri: "Bintik atau benjolan berwarna merah terang, merah tua, hingga keunguan yang berbatas tegas."
+      },
+      {
+        title: "Penyakit Darier",
+        latin: "Darier's Disease",
+        cat: "genetik",
+        badge: "Genetik",
+        desc: "Kelainan kulit genetik langka yang memengaruhi perlekatan antar sel kulit dan sering memburuk saat panas atau berkeringat.",
+        ciri: "Bintil kasar kecokelatan berkerak di area berminyak (dada, punggung, wajah, lipatan kulit) serta perubahan garis pada kuku."
+      },
+      {
+        title: "Penyakit Hailey-Hailey",
+        latin: "Hailey-Hailey Disease",
+        cat: "genetik",
+        badge: "Genetik",
+        desc: "Kelainan kulit genetik jinak (pemfigus jinak familial) yang kambuhan terutama di area lipatan kulit akibat gesekan dan keringat.",
+        ciri: "Lepuh rapuh yang mudah pecah menjadi plak merah basah, pecah-pecah, dan terasa perih di ketiak, leher, atau lipat paha."
+      },
+      {
+        title: "Epidermolisis Bulosa Pruriginosa",
+        latin: "Epidermolysis Bullosa Pruriginosa",
+        cat: "genetik",
+        badge: "Genetik",
+        desc: "Subtipe langka dari kelainan genetik kerapuhan kulit yang disertai rasa gatal intens.",
+        ciri: "Lepuh, benjolan keras seperti prurigo, bekas luka menebal terutama di tulang kering dan lengan bawah."
+      },
+      {
+        title: "Neurofibromatosis",
+        latin: "Neurofibromatosis",
+        cat: "genetik",
+        badge: "Genetik",
+        desc: "Kelainan genetik yang memengaruhi pertumbuhan sel saraf dan menimbulkan tanda khas pada kulit.",
+        ciri: "Bercak cokelat muda datar (café-au-lait spots), bintik cokelat di ketiak/lipat paha, serta benjolan lunak di kulit (neurofibroma)."
+      }
+    ];
+
+    let activeCat = "semua";
+    const listEl = document.getElementById("diseaseAccordion");
+    const searchEl = document.getElementById("searchInput");
+    const counterEl = document.getElementById("resultCounter");
+
+    function renderList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = DISEASES.filter(d => {
+        const matchCat = activeCat === "semua" || d.cat === activeCat;
+        const matchQ = !q ||
+          d.title.toLowerCase().includes(q) ||
+          d.latin.toLowerCase().includes(q) ||
+          d.desc.toLowerCase().includes(q) ||
+          d.ciri.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      counterEl.textContent = `${filtered.length} dari ${DISEASES.length} Kondisi Kulit`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="soft-card" style="text-align:center; color:#64748b; font-size:13px;">Tidak ada penyakit kulit yang cocok dengan pencarian Anda.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((d, idx) => `
+        <article class="info-card" data-idx="${idx}">
+          <button type="button" class="info-card-header" aria-expanded="false">
+            <div class="info-card-title-wrap">
+              <span class="info-card-title">${d.title}</span>
+              <span class="info-card-latin">${d.latin}</span>
+            </div>
+            <div class="info-card-right">
+              <span class="info-cat-badge">${d.badge}</span>
+              <span class="info-chevron">▼</span>
+            </div>
+          </button>
+          <div class="info-card-body">
+            <p style="margin:0 0 10px 0;">${d.desc}</p>
+            <span class="info-symptom-label">Ciri Visual Umum</span>
+            <p style="margin:0;">${d.ciri}</p>
+          </div>
+        </article>
+      `).join("");
+
+      listEl.querySelectorAll(".info-card-header").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".info-card");
+          const isOpen = card.classList.toggle("open");
+          btn.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+    }
+
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeCat = chip.dataset.cat;
+        renderList();
+      });
+    });
+
+    searchEl.addEventListener("input", renderList);
+    renderList();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

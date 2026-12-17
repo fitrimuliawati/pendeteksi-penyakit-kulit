@@ -26,6 +26,11 @@ def index():
     return render_template("index.html", title="Beranda")
 
 
+@app.route("/informasi")
+def informasi():
+    return render_template("informasi.html", title="Informasi Penyakit Kulit")
+
+
 @app.route("/sw.js")
 def service_worker():
     resp = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")

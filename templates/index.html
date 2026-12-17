@@ -29,6 +29,9 @@
         </svg>
         Mulai Deteksi
       </a>
+      <a href="/informasi" class="btn-soft" style="margin-top: 10px;">
+        Baca Informasi Penyakit Kulit
+      </a>
     </section>
 
     <!-- Panduan Singkat -->
@@ -59,37 +62,18 @@
         </svg>
         <span>Deteksi</span>
       </a>
-      <button type="button" id="navInfo" class="floating-nav-item">
+      <a href="/informasi" class="floating-nav-item">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <line x1="12" y1="16" x2="12" y2="12"/>
           <line x1="12" y1="8" x2="12.01" y2="8"/>
         </svg>
         <span>Info</span>
-      </button>
+      </a>
     </nav>
   </div>
 
-  <!-- Info / Disclaimer Modal -->
-  <div id="infoModal" class="overlay-backdrop">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px 0; font-size:17px;">Tentang DermaScan AI</h3>
-      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 12px 0;">
-        Aplikasi ini menggunakan <strong>Gemini Vision AI</strong> untuk menganalisis gambar kulit dan memberikan skrining awal berbagai kondisi kulit secara cepat.
-      </p>
-      <div class="disclaimer-box" style="margin-bottom:14px;">
-        <strong>Disclaimer Medis:</strong> Hasil ini hanya untuk skrining awal, bukan pengganti diagnosis resmi dokter spesialis kulit (Sp.DVE / Sp.KK).
-      </div>
-      <button type="button" id="closeInfoModal" class="btn-purple" style="padding:12px;">Mengerti</button>
-    </div>
-  </div>
-
   <script>
-    const infoModal = document.getElementById("infoModal");
-    document.getElementById("navInfo").addEventListener("click", () => infoModal.classList.add("show"));
-    document.getElementById("closeInfoModal").addEventListener("click", () => infoModal.classList.remove("show"));
-    infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.remove("show"); });
-
     // Registrasi Service Worker PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
