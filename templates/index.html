@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="DermaScan">
   <title>DermaScan AI - Pendeteksi Penyakit Kulit</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="shortcut icon" href="/static/images/favicon.png">
   <link rel="stylesheet" href="/static/css/mobile-app.css">
 </head>
@@ -33,6 +38,11 @@
       <p style="margin: 0 0 8px 0; font-size: 13px; color: #52525b;">2. Ambil foto kulit lewat kamera atau pilih dari galeri (JPG, PNG, WEBP, JXL).</p>
       <p style="margin: 0; font-size: 13px; color: #52525b;">3. Tunggu sebentar untuk melihat prediksi utama &amp; 3 kemungkinan teratas.</p>
     </section>
+
+    <!-- Tombol Install PWA (muncul otomatis jika browser mendukung) -->
+    <button type="button" id="btnInstallPWA" class="btn-soft" style="display:none; margin-bottom:14px;">
+      📲 Install Aplikasi ke Layar Utama
+    </button>
 
     <!-- Floating Purple Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
     <nav class="floating-nav" aria-label="Navigasi Utama">
@@ -79,6 +89,29 @@
     document.getElementById("navInfo").addEventListener("click", () => infoModal.classList.add("show"));
     document.getElementById("closeInfoModal").addEventListener("click", () => infoModal.classList.remove("show"));
     infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.remove("show"); });
+
+    // Registrasi Service Worker PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    // Tombol Install PWA
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById("btnInstallPWA");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = "flex";
+    });
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = "none";
+    });
   </script>
 </body>
 </html>

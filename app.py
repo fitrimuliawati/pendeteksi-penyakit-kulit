@@ -6,7 +6,7 @@ Ringan, memproses gambar di memori, siap deploy ke Vercel & lokal.
 import os
 import time
 import traceback
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, redirect, render_template, request, send_from_directory, url_for
 from edge_app import pred_from_bytes
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +24,13 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # Maks 10 MB
 @app.route("/api/index.py")
 def index():
     return render_template("index.html", title="Beranda")
+
+
+@app.route("/sw.js")
+def service_worker():
+    resp = send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
 
 
 @app.route("/upload")
