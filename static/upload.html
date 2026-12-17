@@ -114,7 +114,10 @@
     <div class="camera-modal-card">
       <div class="camera-header">
         <span class="camera-title">Kamera Langsung</span>
-        <button type="button" id="btnCloseCamera" class="camera-close-btn" aria-label="Tutup Kamera">✕</button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" id="btnToggleMirror" class="camera-mirror-btn" aria-label="Toggle Mirror">🪞 Mirror</button>
+          <button type="button" id="btnCloseCamera" class="camera-close-btn" aria-label="Tutup Kamera">✕</button>
+        </div>
       </div>
       <div class="camera-video-wrap">
         <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
@@ -152,11 +155,36 @@
     const cameraVideo = document.getElementById('cameraVideo');
     const cameraCanvas = document.getElementById('cameraCanvas');
     const btnCloseCamera = document.getElementById('btnCloseCamera');
+    const btnToggleMirror = document.getElementById('btnToggleMirror');
     const btnFlipCamera = document.getElementById('btnFlipCamera');
     const btnCapturePhoto = document.getElementById('btnCapturePhoto');
 
     let currentStream = null;
     let facingMode = 'environment';
+    let isMirrored = false;
+
+    function updateMirrorUI() {
+      cameraVideo.classList.toggle('mirrored', isMirrored);
+      btnToggleMirror.classList.toggle('active', isMirrored);
+      btnToggleMirror.textContent = isMirrored ? '🪞 Mirror: ON' : '🪞 Mirror: OFF';
+    }
+
+    function applyAutoMirrorFromStream(stream, fallbackUsed) {
+      const track = stream.getVideoTracks()[0];
+      const settings = track && track.getSettings ? track.getSettings() : {};
+      // Kamera depan ('user') atau webcam laptop (facingMode tidak 'environment') otomatis mirror
+      if (settings.facingMode === 'environment' && !fallbackUsed) {
+        isMirrored = false;
+      } else {
+        isMirrored = true;
+      }
+      updateMirrorUI();
+    }
+
+    btnToggleMirror.addEventListener('click', () => {
+      isMirrored = !isMirrored;
+      updateMirrorUI();
+    });
 
     function stopCameraStream() {
       if (currentStream) {
@@ -178,12 +206,14 @@
           audio: false
         });
         cameraVideo.srcObject = currentStream;
+        applyAutoMirrorFromStream(currentStream, false);
         cameraModal.classList.add('show');
       } catch (err) {
         try {
           // Fallback ke kamera default apa saja (misal webcam laptop)
           currentStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           cameraVideo.srcObject = currentStream;
+          applyAutoMirrorFromStream(currentStream, true);
           cameraModal.classList.add('show');
         } catch (err2) {
           alert('Tidak dapat mengakses kamera. Pastikan izin kamera di browser sudah diizinkan.');
@@ -211,7 +241,13 @@
       cameraCanvas.width = cameraVideo.videoWidth;
       cameraCanvas.height = cameraVideo.videoHeight;
       const ctx = cameraCanvas.getContext('2d');
+      ctx.save();
+      if (isMirrored) {
+        ctx.translate(cameraCanvas.width, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+      ctx.restore();
 
       cameraCanvas.toBlob((blob) => {
         if (!blob) return;
