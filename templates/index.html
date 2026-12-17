@@ -41,11 +41,6 @@
       <p style="margin: 0; font-size: 13px; color: #52525b;">3. Tunggu sebentar untuk melihat prediksi utama &amp; 3 kemungkinan teratas.</p>
     </section>
 
-    <!-- Tombol Install PWA (muncul otomatis jika browser mendukung) -->
-    <button type="button" id="btnInstallPWA" class="btn-soft" style="display:none; margin-bottom:14px;">
-      📲 Install Aplikasi ke Layar Utama
-    </button>
-
     <!-- Floating Purple Bottom Nav (3 Fitur: Beranda, Deteksi, Info) -->
     <nav class="floating-nav" aria-label="Navigasi Utama">
       <a href="/" class="floating-nav-item active">
@@ -72,6 +67,21 @@
     </nav>
   </div>
 
+  <!-- Popup Install PWA -->
+  <div id="installModal" class="overlay-backdrop">
+    <div class="modal-card" style="text-align:center;">
+      <img src="/static/icons/icon-192.png" alt="Logo DermaScan" style="width:76px; height:76px; border-radius:18px; margin:0 auto 12px auto; display:block; box-shadow:0 6px 18px rgba(37,99,235,0.18);">
+      <h3 style="margin:0 0 6px 0; font-size:18px;">Install Aplikasi ke Layar Utama</h3>
+      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 16px 0;">
+        Pasang DermaScan di layar utama perangkat Anda untuk akses cepat seperti aplikasi.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="btnInstallNow" class="btn-purple" style="padding:13px;">Install Sekarang</button>
+        <button type="button" id="btnInstallLater" class="btn-soft" style="padding:11px;">Nanti Saja</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Registrasi Service Worker PWA
     if ("serviceWorker" in navigator) {
@@ -80,20 +90,39 @@
       });
     }
 
-    // Tombol Install PWA
+    // Popup Install PWA
     let deferredPrompt = null;
-    const btnInstall = document.getElementById("btnInstallPWA");
+    const installModal = document.getElementById("installModal");
+    const btnInstallNow = document.getElementById("btnInstallNow");
+    const btnInstallLater = document.getElementById("btnInstallLater");
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      btnInstall.style.display = "flex";
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (!isStandalone && !sessionStorage.getItem("pwa_install_dismissed")) {
+        setTimeout(() => installModal.classList.add("show"), 600);
+      }
     });
-    btnInstall.addEventListener("click", async () => {
+
+    btnInstallNow.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
-      btnInstall.style.display = "none";
+      installModal.classList.remove("show");
+    });
+
+    btnInstallLater.addEventListener("click", () => {
+      sessionStorage.setItem("pwa_install_dismissed", "1");
+      installModal.classList.remove("show");
+    });
+
+    installModal.addEventListener("click", (e) => {
+      if (e.target === installModal) {
+        sessionStorage.setItem("pwa_install_dismissed", "1");
+        installModal.classList.remove("show");
+      }
     });
   </script>
 </body>
