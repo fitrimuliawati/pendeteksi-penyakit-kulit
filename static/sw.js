@@ -1,10 +1,11 @@
-const CACHE_NAME = "dermascan-pwa-v5";
+const CACHE_NAME = "dermascan-pwa-v6";
 const APP_SHELL = [
   "/",
   "/informasi",
   "/static/upload.html",
   "/static/css/mobile-app.css",
   "/static/manifest.json",
+  "/static/icons/logo-transparent.png",
   "/static/icons/icon-192.png",
   "/static/icons/icon-512.png"
 ];
