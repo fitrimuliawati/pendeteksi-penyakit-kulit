@@ -169,15 +169,8 @@
       btnToggleMirror.textContent = isMirrored ? '🪞 Mirror: ON' : '🪞 Mirror: OFF';
     }
 
-    function applyAutoMirrorFromStream(stream, fallbackUsed) {
-      const track = stream.getVideoTracks()[0];
-      const settings = track && track.getSettings ? track.getSettings() : {};
-      // Kamera depan ('user') atau webcam laptop (facingMode tidak 'environment') otomatis mirror
-      if (settings.facingMode === 'environment' && !fallbackUsed) {
-        isMirrored = false;
-      } else {
-        isMirrored = true;
-      }
+    function applyAutoMirrorFromStream() {
+      isMirrored = false;
       updateMirrorUI();
     }
 
