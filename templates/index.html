@@ -72,9 +72,14 @@
     <div class="modal-card" style="text-align:center;">
       <img src="/static/icons/logo-transparent.png" alt="Logo Bhakti Asih" style="height:88px; width:auto; margin:0 auto 12px auto; display:block;">
       <h3 style="margin:0 0 6px 0; font-size:18px;">Install Aplikasi ke Layar Utama</h3>
-      <p style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 16px 0;">
-        Pasang DermaScan di layar utama perangkat Anda untuk akses cepat seperti aplikasi.
+      <p id="installDesc" style="font-size:13px; color:#52525b; line-height:1.5; margin:0 0 14px 0;">
+        Pasang aplikasi di layar utama perangkat Anda untuk akses cepat seperti aplikasi.
       </p>
+      <div id="iosInstallSteps" style="display:none; text-align:left; background:#f4f7fc; border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:#334155; line-height:1.55;">
+        <div>1. Ketuk tombol <strong>Bagikan (Share ↑)</strong> di bar bawah Safari.</div>
+        <div>2. Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong>.</div>
+        <div>3. Ketuk <strong>Tambah</strong> di pojok kanan atas.</div>
+      </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button type="button" id="btnInstallNow" class="btn-purple" style="padding:13px;">Install Sekarang</button>
         <button type="button" id="btnInstallLater" class="btn-soft" style="padding:11px;">Nanti Saja</button>
@@ -90,20 +95,36 @@
       });
     }
 
-    // Popup Install PWA
+    // Popup Install PWA (Android + iPhone / iOS Safari)
     let deferredPrompt = null;
     const installModal = document.getElementById("installModal");
     const btnInstallNow = document.getElementById("btnInstallNow");
     const btnInstallLater = document.getElementById("btnInstallLater");
+    const iosInstallSteps = document.getElementById("iosInstallSteps");
 
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    // Untuk Android / Chrome / Edge
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
       if (!isStandalone && !sessionStorage.getItem("pwa_install_dismissed")) {
         setTimeout(() => installModal.classList.add("show"), 600);
       }
     });
+
+    // Untuk iPhone / iPad (iOS Safari tidak punya beforeinstallprompt)
+    if (isIOS && !isStandalone && !sessionStorage.getItem("pwa_install_dismissed")) {
+      iosInstallSteps.style.display = "block";
+      btnInstallNow.style.display = "none";
+      btnInstallLater.textContent = "Mengerti";
+      btnInstallLater.className = "btn-purple";
+      btnInstallLater.style.padding = "13px";
+      window.addEventListener("load", () => {
+        setTimeout(() => installModal.classList.add("show"), 700);
+      });
+    }
 
     btnInstallNow.addEventListener("click", async () => {
       if (!deferredPrompt) return;
