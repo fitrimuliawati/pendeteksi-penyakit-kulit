@@ -2,7 +2,7 @@
   <img src="static/icons/logo-transparent.png" alt="Logo Bhakti Asih" width="160">
 </p>
 
-# DermaScan AI — Pendeteksi Penyakit Kulit (PWA)
+# Bhakti Asih — Pendeteksi Penyakit Kulit (PWA)
 
 Aplikasi web *mobile-first* dan **PWA (Progressive Web App)** untuk skrining awal kondisi kulit berbasis **Google Gemini Vision API**.
 
