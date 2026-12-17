@@ -21,6 +21,7 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # Maks 10 MB
 
 
 @app.route("/")
+@app.route("/api/index.py")
 def index():
     return render_template("index.html", title="Beranda")
 
