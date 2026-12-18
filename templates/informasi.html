@@ -95,6 +95,7 @@
   <script>
     const DISEASES = [
       {
+        slug: "tinea-korporis",
         title: "Tinea Korporis (Kurap)",
         latin: "Tinea Corporis",
         cat: "jamur",
@@ -103,6 +104,7 @@
         ciri: "Bercak kemerahan berbentuk cincin dengan tepi lebih aktif/meninggi, bersisik, dan terasa sangat gatal."
       },
       {
+        slug: "tinea-nigra",
         title: "Tinea Nigra",
         latin: "Tinea Nigra",
         cat: "jamur",
@@ -111,6 +113,7 @@
         ciri: "Bercak datar berwarna cokelat tua hingga kehitaman tanpa rasa gatal atau peradangan, sering mirip tahi lalat."
       },
       {
+        slug: "herpes-simpleks",
         title: "Herpes Simpleks",
         latin: "Herpes Simplex",
         cat: "virus",
@@ -119,6 +122,7 @@
         ciri: "Lenting-lenting kecil berisi cairan yang berkelompok di atas dasar kulit kemerahan, terasa perih, panas, atau gatal."
       },
       {
+        slug: "moluskum-kontagiosum",
         title: "Moluskum Kontagiosum",
         latin: "Molluscum Contagiosum",
         cat: "virus",
@@ -127,6 +131,7 @@
         ciri: "Benjolan kecil berbentuk kubah sewarna kulit atau keputihan dengan cekungan kecil di bagian tengahnya."
       },
       {
+        slug: "impetigo",
         title: "Impetigo",
         latin: "Impetigo",
         cat: "bakteri",
@@ -135,6 +140,7 @@
         ciri: "Luka lepuh atau koreng kekuningan seperti kerak madu, sering muncul di sekitar mulut, hidung, atau tangan."
       },
       {
+        slug: "kusta-borderline",
         title: "Kusta Tipe Borderline",
         latin: "Leprosy Borderline (Morbus Hansen)",
         cat: "bakteri",
@@ -143,6 +149,7 @@
         ciri: "Bercak kulit kemerahan atau pucat berjumlah sedang dengan batas sebagian tegas dan disertai penurunan rasa (mati rasa)."
       },
       {
+        slug: "kusta-lepromatosa",
         title: "Kusta Tipe Lepromatosa",
         latin: "Leprosy Lepromatous (Morbus Hansen)",
         cat: "bakteri",
@@ -151,6 +158,7 @@
         ciri: "Banyak bercak, penebalan kulit difus, atau benjolan (nodul) simetris di wajah, telinga, atau tubuh disertai gangguan saraf."
       },
       {
+        slug: "kusta-tuberkuloid",
         title: "Kusta Tipe Tuberkuloid",
         latin: "Leprosy Tuberculoid (Morbus Hansen)",
         cat: "bakteri",
@@ -159,6 +167,7 @@
         ciri: "Satu atau beberapa bercak pucat/kemerahan berbatas tegas, kering, tidak berkeringat, dan mati rasa."
       },
       {
+        slug: "larva-migrans",
         title: "Cutaneous Larva Migrans",
         latin: "Cutaneous Larva Migrans",
         cat: "parasit",
@@ -167,6 +176,7 @@
         ciri: "Garis merah menonjol berkelok-kelok seperti terowongan di bawah kulit yang bergerak perlahan dan sangat gatal."
       },
       {
+        slug: "pedikulosis-kapitis",
         title: "Pedikulosis Kapitis (Kutu Rambut)",
         latin: "Pediculosis Capitis",
         cat: "parasit",
@@ -175,6 +185,7 @@
         ciri: "Rasa gatal hebat di kulit kepala, bintik merah bekas gigitan, serta telur kutu berwarna putih menempel di rambut."
       },
       {
+        slug: "tungiasis",
         title: "Tungiasis (Kutu Pasir)",
         latin: "Tungiasis",
         cat: "parasit",
@@ -183,6 +194,7 @@
         ciri: "Benjolan putih keabu-abuan dengan titik hitam di bagian tengah, terasa nyeri, gatal, dan meradang."
       },
       {
+        slug: "psoriasis",
         title: "Psoriasis",
         latin: "Psoriasis",
         cat: "radang",
@@ -191,6 +203,7 @@
         ciri: "Plak merah tebal tertutup sisik keperakan berlapis, sering muncul di siku, lutut, punggung bawah, atau kulit kepala."
       },
       {
+        slug: "liken-planus",
         title: "Liken Planus",
         latin: "Lichen Planus",
         cat: "radang",
@@ -199,6 +212,7 @@
         ciri: "Bintil datar berwarna keunguan mengilap dengan garis putih halus di permukaannya dan terasa gatal."
       },
       {
+        slug: "pitiriasis-rosea",
         title: "Pitiriasis Rosea",
         latin: "Pityriasis Rosea",
         cat: "radang",
@@ -207,6 +221,7 @@
         ciri: "Diawali satu bercak oval bersisik lebih besar (herald patch), diikuti ruam kecil menyebar di dada/punggung seperti pola pohon cemara."
       },
       {
+        slug: "lupus-diskoid",
         title: "Lupus Eritematosus Diskoid Kronis",
         latin: "Lupus Erythematosus Chronicus Discoides",
         cat: "radang",
@@ -215,6 +230,7 @@
         ciri: "Bercak merah berbentuk koin berbatas tegas, bersisik, dapat meninggalkan bekas luka atau perubahan warna kulit."
       },
       {
+        slug: "papilomatosis",
         title: "Papilomatosis Konfluen dan Retikulata",
         latin: "Papilomatosis Confluentes And Reticulate",
         cat: "radang",
@@ -223,6 +239,7 @@
         ciri: "Bercak kecokelatan sedikit menebal yang menyatu di tengah dan membentuk pola seperti jaring di bagian tepi."
       },
       {
+        slug: "melanoma",
         title: "Melanoma (Kanker Kulit Ganas)",
         latin: "Melanoma",
         cat: "kanker",
@@ -231,6 +248,7 @@
         ciri: "Bercak/tahi lalat tidak simetris, tepi tidak rata, warna tidak seragam (cokelat, hitam, biru, merah), diameter > 6 mm, atau cepat berubah (ABCDE)."
       },
       {
+        slug: "karsinoma-sel-basal",
         title: "Karsinoma Sel Basal (BCC)",
         latin: "Basal Cell Carcinoma",
         cat: "kanker",
@@ -239,6 +257,7 @@
         ciri: "Benjolan mengilap seperti mutiara dengan pembuluh darah halus, atau luka yang mudah berdarah dan tidak kunjung sembuh."
       },
       {
+        slug: "karsinoma-sel-skuamosa",
         title: "Karsinoma Sel Skuamosa (SCC)",
         latin: "Squamous Cell Carcinoma",
         cat: "kanker",
@@ -247,6 +266,7 @@
         ciri: "Bercak merah bersisik keras, benjolan berkerak, atau luka terbuka yang terasa nyeri dan sulit sembuh."
       },
       {
+        slug: "mikosis-fungoides",
         title: "Mikosis Fungoides",
         latin: "Mycosis Fungoides",
         cat: "kanker",
@@ -255,6 +275,7 @@
         ciri: "Bercak kemerahan bersisik menetap yang perlahan menebal menjadi plak atau benjolan di area yang jarang terkena matahari."
       },
       {
+        slug: "keratosis-aktinik",
         title: "Keratosis Aktinik",
         latin: "Actinic Keratosis",
         cat: "kanker",
@@ -263,6 +284,7 @@
         ciri: "Bercak kasar, kering, bersisik tipis berwarna kemerahan atau kecokelatan di wajah, kulit kepala, atau punggung tangan."
       },
       {
+        slug: "porokeratosis-aktinik",
         title: "Porokeratosis Aktinik",
         latin: "Porokeratosis Actinic",
         cat: "kanker",
@@ -271,6 +293,7 @@
         ciri: "Bercak datar kecokelatan berbentuk cincin dengan tepi tipis meninggi seperti benang di lengan atau tungkai."
       },
       {
+        slug: "nevus-melanositik",
         title: "Nevus Melanositik (Tahi Lalat Jinak)",
         latin: "Melanocytic Nevus",
         cat: "kanker",
@@ -279,6 +302,7 @@
         ciri: "Bintik atau benjolan kecil berwarna cokelat/hitam merata, bentuk simetris, tepi rapi, dan ukurannya stabil."
       },
       {
+        slug: "keratosis-seboroik",
         title: "Keratosis Seboroik",
         latin: "Seborrheic Keratosis",
         cat: "kanker",
@@ -287,6 +311,7 @@
         ciri: "Plak kecokelatan atau kehitaman bertekstur kasar/berlilin yang tampak seperti menempel di permukaan kulit."
       },
       {
+        slug: "keratosis-jinak-berpigmen",
         title: "Keratosis Jinak Berpigmen",
         latin: "Pigmented Benign Keratosis",
         cat: "kanker",
@@ -295,6 +320,7 @@
         ciri: "Bercak kecokelatan datar atau sedikit menebal akibat penuaan dan paparan sinar UV; bersifat jinak namun kadang perlu dibedakan dari melanoma."
       },
       {
+        slug: "dermatofibroma",
         title: "Dermatofibroma",
         latin: "Dermatofibroma",
         cat: "kanker",
@@ -303,6 +329,7 @@
         ciri: "Benjolan kecil keras berwarna kecokelatan/kemerahan (sering di tungkai) yang sedikit mencekung saat dicubit dari samping."
       },
       {
+        slug: "lesi-vaskular",
         title: "Lesi Vaskular",
         latin: "Vascular Lesion",
         cat: "kanker",
@@ -311,6 +338,7 @@
         ciri: "Bintik atau benjolan berwarna merah terang, merah tua, hingga keunguan yang berbatas tegas."
       },
       {
+        slug: "penyakit-darier",
         title: "Penyakit Darier",
         latin: "Darier's Disease",
         cat: "genetik",
@@ -319,6 +347,7 @@
         ciri: "Bintil kasar kecokelatan berkerak di area berminyak (dada, punggung, wajah, lipatan kulit) serta perubahan garis pada kuku."
       },
       {
+        slug: "penyakit-hailey-hailey",
         title: "Penyakit Hailey-Hailey",
         latin: "Hailey-Hailey Disease",
         cat: "genetik",
@@ -327,6 +356,7 @@
         ciri: "Lepuh rapuh yang mudah pecah menjadi plak merah basah, pecah-pecah, dan terasa perih di ketiak, leher, atau lipat paha."
       },
       {
+        slug: "epidermolisis-bulosa",
         title: "Epidermolisis Bulosa Pruriginosa",
         latin: "Epidermolysis Bullosa Pruriginosa",
         cat: "genetik",
@@ -335,6 +365,7 @@
         ciri: "Lepuh, benjolan keras seperti prurigo, bekas luka menebal terutama di tulang kering dan lengan bawah."
       },
       {
+        slug: "neurofibromatosis",
         title: "Neurofibromatosis",
         latin: "Neurofibromatosis",
         cat: "genetik",
@@ -371,9 +402,12 @@
       listEl.innerHTML = filtered.map((d, idx) => `
         <article class="info-card" data-idx="${idx}">
           <button type="button" class="info-card-header" aria-expanded="false">
-            <div class="info-card-title-wrap">
-              <span class="info-card-title">${d.title}</span>
-              <span class="info-card-latin">${d.latin}</span>
+            <div class="info-card-left">
+              <img src="/static/images/diseases/${d.slug}.jpg" alt="${d.title}" class="info-card-thumb" loading="lazy">
+              <div class="info-card-title-wrap">
+                <span class="info-card-title">${d.title}</span>
+                <span class="info-card-latin">${d.latin}</span>
+              </div>
             </div>
             <div class="info-card-right">
               <span class="info-cat-badge">${d.badge}</span>
@@ -381,6 +415,7 @@
             </div>
           </button>
           <div class="info-card-body">
+            <img src="/static/images/diseases/${d.slug}.jpg" alt="Contoh visual ${d.title}" class="info-card-img" loading="lazy">
             <p style="margin:0 0 10px 0;">${d.desc}</p>
             <span class="info-symptom-label">Ciri Visual Umum</span>
             <p style="margin:0;">${d.ciri}</p>

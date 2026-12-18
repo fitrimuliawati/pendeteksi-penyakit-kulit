@@ -1,4 +1,4 @@
-const CACHE_NAME = "bhakti-asih-pwa-v8";
+const CACHE_NAME = "bhakti-asih-pwa-v9";
 const APP_SHELL = [
   "/",
   "/informasi",
